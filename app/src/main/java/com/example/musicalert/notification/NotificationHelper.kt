@@ -15,7 +15,6 @@ object NotificationHelper {
     private const val CHANNEL_ID = "music_alert_releases"
     private const val CHANNEL_NAME = "Lançamentos de Música"
     private const val CHANNEL_DESCRIPTION = "Notificações de novos álbuns e singles dos artistas que você segue"
-    private const val NOTIF_ID = 1001
 
     fun init(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -35,6 +34,7 @@ object NotificationHelper {
 
     fun notifyNewRelease(
         context: Context,
+        notificationId: Int,
         artistName: String,
         albumName: String,
         releaseDate: String?
@@ -61,6 +61,6 @@ object NotificationHelper {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(android.app.Notification.DEFAULT_ALL)
 
-        manager.notify(NOTIF_ID, builder.build())
+        manager.notify(notificationId, builder.build())
     }
 }

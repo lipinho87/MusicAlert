@@ -1,41 +1,84 @@
 package com.example.musicalert.notification
 
 import android.content.Context
-import androidx.work.Worker
+import androidx.core.app.NotificationManagerCompat
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.example.musicalert.data.local.AppDatabase
-import com.example.musicalert.data.remote.ItunesApiClient
-import com.example.musicalert.data.repository.ArtistRepository
+import com.example.musicalert.di.ServiceLocator
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 
 class ReleaseCheckWorker(context: Context, params: WorkerParameters) :
-    Worker(context, params) {
+    CoroutineWorker(context, params) {
 
-    override fun doWork(): Result {
-        return runBlocking {
+    override suspend fun doWork(): Result {
+        // Sem permissão não se marca nada como avisado, para avisar mais tarde.
+        if (!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) {
+            return Result.success()
+        }
+
+        val repo = ServiceLocator.getRepository(applicationContext)
+        val prefs = applicationContext.getSharedPreferences("releases", Context.MODE_PRIVATE)
+        val today = day(System.currentTimeMillis())
+        var failed = false
+
+        for (artist in repo.getFollowedArtists().first()) {
             try {
-                val db = AppDatabase.getDatabase(applicationContext)
-                val repo = ArtistRepository(ItunesApiClient.getInstance(), db)
-                val followed = db.artistDao().getAllFollowed().first()
+                val key = artist.artistId.toString()
+                val notified = prefs.getStringSet(key, emptySet()).orEmpty().toMutableSet()
+                val followedDay = day(artist.followedAt)
 
-                for (entity in followed) {
-                    val albums = repo.getAlbums(entity.artistId)
-                    // Pega o álbum mais recente
-                    val latest = albums.firstOrNull()
-                    if (latest != null) {
-                        NotificationHelper.notifyNewRelease(
-                            applicationContext,
-                            entity.artistName,
-                            latest.collectionName,
-                            latest.releaseDate
-                        )
-                    }
+                // Só lançamentos desde que o artista é seguido, já disponíveis e ainda não avisados.
+                val new = repo.getAlbums(artist.artistId).filter {
+                    val released = it.releaseDate?.take(10) ?: return@filter false
+                    released >= followedDay && released <= today &&
+                        it.collectionId.toString() !in notified
                 }
-                Result.success()
+
+                for (album in new) {
+                    NotificationHelper.notifyNewRelease(
+                        applicationContext,
+                        album.collectionId.hashCode(),
+                        artist.artistName,
+                        album.collectionName,
+                        album.releaseDate?.take(10)
+                    )
+                    notified.add(album.collectionId.toString())
+                }
+                prefs.edit().putStringSet(key, notified).apply()
             } catch (e: Exception) {
-                Result.failure()
+                failed = true
             }
+        }
+        return if (failed) Result.retry() else Result.success()
+    }
+
+    private fun day(millis: Long): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            .apply { timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date(millis))
+
+    companion object {
+        fun schedule(context: Context) {
+            val request = PeriodicWorkRequestBuilder<ReleaseCheckWorker>(12, TimeUnit.HOURS)
+                .setConstraints(
+                    Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+                )
+                .build()
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                "release_check",
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+            )
         }
     }
 }

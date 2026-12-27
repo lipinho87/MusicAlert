@@ -1,11 +1,15 @@
 package com.example.musicalert.data.remote
 
-import com.example.musicalert.data.model.ItunesAlbumResponse
+import com.example.musicalert.data.model.Album
 import com.example.musicalert.data.model.ItunesArtistResponse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -25,14 +29,18 @@ class ItunesApiClient private constructor(private val client: OkHttpClient) {
         json.decodeFromString<ItunesArtistResponse>(body)
     }
 
-    suspend fun searchAlbums(artistId: Long, limit: Int = 10): ItunesAlbumResponse = withContext(Dispatchers.IO) {
-        val url = "$ITUNES_BASE_URL/search?entity=album&attribute=artistTerm&id=$artistId" +
-            "&limit=$limit&sort=recent"
+    // O "lookup" devolve primeiro o artista e só depois os álbuns, sem ordem de data garantida.
+    suspend fun lookupAlbums(artistId: Long): List<Album> = withContext(Dispatchers.IO) {
+        val url = "$ITUNES_BASE_URL/lookup?id=$artistId&entity=album&limit=200&sort=recent"
         val request = Request.Builder().url(url).build()
-        val response = client.newCall(request).execute()
-        if (!response.isSuccessful) throw RuntimeException("Erro ${response.code} ao buscar álbuns")
-        val body = response.body?.string() ?: throw RuntimeException("Resposta vazia")
-        json.decodeFromString<ItunesAlbumResponse>(body)
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw RuntimeException("Erro ${response.code} ao buscar álbuns")
+            val body = response.body?.string() ?: throw RuntimeException("Resposta vazia")
+            json.parseToJsonElement(body).jsonObject.getValue("results").jsonArray
+                .filter { it.jsonObject["wrapperType"]?.jsonPrimitive?.content == "collection" }
+                .map { json.decodeFromJsonElement<Album>(it) }
+                .sortedByDescending { it.releaseDate.orEmpty() }
+        }
     }
 
     companion object {

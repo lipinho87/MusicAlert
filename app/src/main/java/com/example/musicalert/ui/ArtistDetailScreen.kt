@@ -3,6 +3,8 @@
 package com.example.musicalert.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -35,7 +37,7 @@ fun ArtistDetailScreen(artistId: Long, navController: androidx.navigation.NavHos
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             if (uiState.loading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
             }

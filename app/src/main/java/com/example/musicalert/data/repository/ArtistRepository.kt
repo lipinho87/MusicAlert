@@ -18,7 +18,7 @@ class ArtistRepository(
         api.searchArtists(term).results
 
     suspend fun getAlbums(artistId: Long): List<Album> =
-        api.searchAlbums(artistId).results
+        api.lookupAlbums(artistId)
 
     suspend fun followArtist(artist: Artist) {
         dao.insert(ArtistEntity(

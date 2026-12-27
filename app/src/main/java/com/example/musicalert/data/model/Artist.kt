@@ -33,9 +33,3 @@ data class ItunesArtistResponse(
     val resultCount: Int,
     val results: List<Artist>
 )
-
-@Serializable
-data class ItunesAlbumResponse(
-    val resultCount: Int,
-    val results: List<Album>
-)
