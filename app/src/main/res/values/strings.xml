@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">MusicAlert</string>
+    <string name="search_hint">Busque um artista…</string>
+    <string name="follow">Seguir</string>
+    <string name="following">Seguindo</string>
+    <string name="unfollow">Deixar de seguir</string>
+    <string name="artists">Artistas</string>
+    <string name="followed">Seguidos</string>
+    <string name="no_followed">Você ainda não segue nenhum artista.</string>
+    <string name="new_release">Novo lançamento!</string>
+    <string name="check_releases">Verificar lançamentos</string>
+    <string name="artist_not_found">Artista não encontrado.</string>
+    <string name="error_loading">Erro ao carregar. Tente novamente.</string>
+    <string name="album">Álbum</string>
+    <string name="single">Single</string>
+    <string name="release_date">Lançamento</string>
+</resources>
