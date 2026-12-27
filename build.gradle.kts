@@ -9,6 +9,6 @@ buildscript {
     }
 }
 
-tasks.register("clean", Delete) {
+tasks.register("clean") {
     delete(rootProject.buildDir)
 }
