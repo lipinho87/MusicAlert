@@ -16,7 +16,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Card
-import androidx.compose.material3.ListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CollectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -26,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.musicalert.data.model.Artist
 import com.example.musicalert.ui.theme.MusicAlertTheme
@@ -104,14 +102,11 @@ fun ArtistRow(
             modifier = androidx.compose.foundation.layout.fillMaxWidth().padding(16.dp),
             verticalAlignment = androidx.compose.foundation.layout.CenterVertically
         ) {
-            artist.artworkUrl100?.let { url ->
-                androidx.compose.ui.layout.ContentScale
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(id = android.R.drawable.ic_menu_gallery),
-                    contentDescription = null,
-                    modifier = Modifier.size(48.dp)
-                )
-            }
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = android.R.drawable.ic_menu_gallery),
+                contentDescription = null,
+                modifier = Modifier.size(48.dp)
+            )
 
             Column(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 Text(text = artist.artistName, style = MaterialTheme.typography.titleMedium)

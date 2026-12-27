@@ -1,7 +1,6 @@
 package com.example.musicalert.notification
 
 import android.content.Context
-import androidx.work.ListenableWorker
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.example.musicalert.data.local.AppDatabase
@@ -17,11 +16,10 @@ class ReleaseCheckWorker(context: Context, params: WorkerParameters) :
             try {
                 val db = AppDatabase.getDatabase(applicationContext)
                 val repo = ArtistRepository(ItunesApiClient.getInstance(), db)
-                val followed = daoFollowed(db)
+                val followed = db.artistDao().getAllFollowed().first()
 
                 for (entity in followed) {
                     val albums = repo.getAlbums(entity.artistId)
-                    // Pega o álbum mais recente
                     val latest = albums.firstOrNull()
                     if (latest != null) {
                         NotificationHelper.notifyNewRelease(
@@ -37,17 +35,5 @@ class ReleaseCheckWorker(context: Context, params: WorkerParameters) :
                 Result.failure()
             }
         }
-    }
-
-    private fun daoFollowed(db: AppDatabase): List<com.example.musicalert.data.local.ArtistEntity> {
-        // Coleta síncrona simples para o Worker
-        var result: List<com.example.musicalert.data.local.ArtistEntity> = emptyList()
-        val latch = java.util.concurrent.CountDownLatch(1)
-        kotlinx.coroutines.GlobalScope.launch {
-            result = db.artistDao().getAllFollowed().first()
-            latch.countDown()
-        }
-        latch.await()
-        return result
     }
 }
