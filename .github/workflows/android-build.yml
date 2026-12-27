@@ -19,6 +19,14 @@ jobs:
           distribution: 'temurin'
           java-version: 17
 
+      - name: Instalar Gradle 8.2
+        run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip
+          unzip -q gradle-8.2-bin.zip
+          echo "GRADLE_HOME=$PWD/gradle-8.2" >> $GITHUB_ENV
+          echo "$PWD/gradle-8.2/bin" >> $GITHUB_PATH
+          rm gradle-8.2-bin.zip
+
       - name: Preparar Android SDK
         run: |
           mkdir -p /opt/android-sdk/cmdline-tools
@@ -34,11 +42,8 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_HOME "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-      - name: Conceder permissao ao Gradle
-        run: chmod +x ./gradlew
-
       - name: Compilar APK em modo debug
-        run: ./gradlew assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Enviar APK como artifact
         uses: actions/upload-artifact@v4
