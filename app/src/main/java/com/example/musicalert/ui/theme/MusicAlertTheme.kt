@@ -8,7 +8,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
-import com.example.musicalert.R
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
 
 private val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFBB86FC),
@@ -33,12 +34,12 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun MusicAlertTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val context = LocalView.current.context
     SideEffect {
         (context as? android.app.Activity)?.window?.statusBarColor = colorScheme.primary.toArgb()
     }
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = androidx.compose.material3.Typography,
         content = content
     )
 }

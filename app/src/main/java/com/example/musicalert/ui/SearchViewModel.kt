@@ -1,6 +1,7 @@
 package com.example.musicalert.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.musicalert.di.ServiceLocator
 import com.example.musicalert.data.model.Artist
@@ -9,21 +10,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SearchViewModel(private val context: android.content.Context) : ViewModel() {
+class SearchViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repo = ServiceLocator.getRepository(context)
+    private val repo = ServiceLocator.getRepository(application)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     fun search(term: String) {
         viewModelScope.launch {
-            _uiState = _uiState.copy(loading = true, error = null)
+            _uiState.value = _uiState.value.copy(loading = true, error = null)
             try {
                 val artists = repo.searchArtists(term)
-                _uiState = _uiState.copy(loading = false, artists = artists)
+                _uiState.value = _uiState.value.copy(loading = false, artists = artists)
             } catch (e: Exception) {
-                _uiState = _uiState.copy(loading = false, error = e.message ?: "Erro ao buscar")
+                _uiState.value = _uiState.value.copy(loading = false, error = e.message ?: "Erro ao buscar")
             }
         }
     }
@@ -36,7 +37,7 @@ class SearchViewModel(private val context: android.content.Context) : ViewModel(
             val updated = current.artists.map { a ->
                 if (a.artistId == artist.artistId) a.copy(isFollowed = true) else a
             }
-            _uiState = current.copy(artists = updated)
+            _uiState.value = current.copy(artists = updated)
         }
     }
 
@@ -47,7 +48,7 @@ class SearchViewModel(private val context: android.content.Context) : ViewModel(
             val updated = current.artists.map { a ->
                 if (a.artistId == artist.artistId) a.copy(isFollowed = false) else a
             }
-            _uiState = current.copy(artists = updated)
+            _uiState.value = current.copy(artists = updated)
         }
     }
 

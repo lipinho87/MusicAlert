@@ -18,9 +18,6 @@ interface ArtistDao {
     @Query("SELECT * FROM followed_artists ORDER BY followedAt DESC")
     fun getAllFollowed(): Flow<List<ArtistEntity>>
 
-    @Query("SELECT * FROM followed_artists WHERE artistId = :id")
-    suspend fun isFollowed(id: Long): Boolean
-
     @Query("SELECT COUNT(*) FROM followed_artists WHERE artistId = :id")
     suspend fun countFollowed(id: Long): Int
 

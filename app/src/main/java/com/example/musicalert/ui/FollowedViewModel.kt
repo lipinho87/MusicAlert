@@ -1,6 +1,7 @@
 package com.example.musicalert.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.musicalert.di.ServiceLocator
 import com.example.musicalert.data.local.ArtistEntity
@@ -8,14 +9,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class FollowedViewModel(private val context: android.content.Context) : ViewModel() {
+class FollowedViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repo = ServiceLocator.getRepository(context)
+    private val repo = ServiceLocator.getRepository(application)
 
     val uiState: StateFlow<List<ArtistEntity>> =
         repo.getFollowedArtists().stateIn(
             scope = viewModelScope,
-            started = androidx.lifecycle.SharingStarted.WhileSubscribed(5000),
+            started = kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
 

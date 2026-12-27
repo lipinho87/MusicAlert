@@ -6,8 +6,7 @@ import com.example.musicalert.data.model.Artist
 import com.example.musicalert.data.model.Album
 import com.example.musicalert.data.remote.ItunesApiClient
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 
 class ArtistRepository(
     private val api: ItunesApiClient,
@@ -38,15 +37,6 @@ class ArtistRepository(
 
     suspend fun isFollowed(artistId: Long): Boolean = dao.countFollowed(artistId) > 0
 
-    suspend fun getFollowedArtistEntities(): List<ArtistEntity> {
-        // Flow não é suspend; usamos uma coleta única
-        return run {
-            var result: List<ArtistEntity> = emptyList()
-            val job = kotlinx.coroutines.launch {
-                result = dao.getAllFollowed().first()
-            }
-            job.join()
-            result
-        }
-    }
+    suspend fun getFollowedArtistEntities(): List<ArtistEntity> =
+        dao.getAllFollowed().first()
 }

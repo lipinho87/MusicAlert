@@ -15,28 +15,24 @@ class ItunesApiClient private constructor(private val client: OkHttpClient) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun searchArtists(term: String, limit: Int = 20): ItunesArtistResponse {
+    suspend fun searchArtists(term: String, limit: Int = 20): ItunesArtistResponse = withContext(Dispatchers.IO) {
         val url = "$ITUNES_BASE_URL/search?term=${java.net.URLEncoder.encode(term, "UTF-8")}" +
             "&entity=musicArtist&limit=$limit"
         val request = Request.Builder().url(url).build()
         val response = client.newCall(request).execute()
         if (!response.isSuccessful) throw RuntimeException("Erro ${response.code} ao buscar artistas")
         val body = response.body?.string() ?: throw RuntimeException("Resposta vazia")
-        return withContext(Dispatchers.Default) {
-            json.decodeFromString<ItunesArtistResponse>(body)
-        }
+        json.decodeFromString<ItunesArtistResponse>(body)
     }
 
-    suspend fun searchAlbums(artistId: Long, limit: Int = 10): ItunesAlbumResponse {
+    suspend fun searchAlbums(artistId: Long, limit: Int = 10): ItunesAlbumResponse = withContext(Dispatchers.IO) {
         val url = "$ITUNES_BASE_URL/search?entity=album&attribute=artistTerm&id=$artistId" +
             "&limit=$limit&sort=recent"
         val request = Request.Builder().url(url).build()
         val response = client.newCall(request).execute()
         if (!response.isSuccessful) throw RuntimeException("Erro ${response.code} ao buscar álbuns")
         val body = response.body?.string() ?: throw RuntimeException("Resposta vazia")
-        return withContext(Dispatchers.Default) {
-            json.decodeFromString<ItunesAlbumResponse>(body)
-        }
+        json.decodeFromString<ItunesAlbumResponse>(body)
     }
 
     companion object {

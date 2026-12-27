@@ -1,6 +1,8 @@
 package com.example.musicalert.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.example.musicalert.di.ServiceLocator
 import com.example.musicalert.data.model.Album
@@ -10,11 +12,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ArtistDetailViewModel(
-    private val context: android.content.Context,
-    private val artistId: Long
-) : ViewModel() {
+    application: Application,
+    savedStateHandle: SavedStateHandle
+) : AndroidViewModel(application) {
 
-    private val repo = ServiceLocator.getRepository(context)
+    private val artistId: Long = checkNotNull(savedStateHandle["artistId"])
+
+    private val repo = ServiceLocator.getRepository(application)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -25,12 +29,12 @@ class ArtistDetailViewModel(
 
     fun loadAlbums() {
         viewModelScope.launch {
-            _uiState = _uiState.copy(loading = true, error = null)
+            _uiState.value = _uiState.value.copy(loading = true, error = null)
             try {
                 val albums = repo.getAlbums(artistId)
-                _uiState = _uiState.copy(loading = false, albums = albums)
+                _uiState.value = _uiState.value.copy(loading = false, albums = albums)
             } catch (e: Exception) {
-                _uiState = _uiState.copy(loading = false, error = e.message ?: "Erro ao carregar álbuns")
+                _uiState.value = _uiState.value.copy(loading = false, error = e.message ?: "Erro ao carregar álbuns")
             }
         }
     }

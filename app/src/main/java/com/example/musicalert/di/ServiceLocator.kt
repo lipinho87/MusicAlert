@@ -10,7 +10,7 @@ object ServiceLocator {
 
     fun getRepository(context: Context): ArtistRepository {
         return repository ?: synchronized(this) {
-            val db = AppDatabase.getDatabase(context)
+            val db = AppDatabase.getDatabase(context.applicationContext)
             ArtistRepository(ItunesApiClient.getInstance(), db)
                 .also { repository = it }
         }

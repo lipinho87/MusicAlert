@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.musicalert.ui
 
 import androidx.compose.foundation.layout.Column
@@ -10,12 +12,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CollectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.musicalert.data.model.Album
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.fillMaxSize
 
 @Composable
 fun ArtistDetailScreen(artistId: Long, navController: androidx.navigation.NavHostController) {

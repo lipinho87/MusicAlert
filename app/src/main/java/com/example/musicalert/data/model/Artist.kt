@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 data class Artist(
     @SerialName("artistId") val artistId: Long,
     @SerialName("artistName") val artistName: String,
-    @SerialName("artistViewUrl") val artistViewUrl: String?,
-    @SerialName("artworkUrl100") val artworkUrl100: String?,
-    @SerialName("primaryGenreName") val primaryGenreName: String?,
+    @SerialName("artistViewUrl") val artistViewUrl: String? = null,
+    @SerialName("artworkUrl100") val artworkUrl100: String? = null,
+    @SerialName("primaryGenreName") val primaryGenreName: String? = null,
     @SerialName("isFollowed") val isFollowed: Boolean = false
 ) {
     val imageUrl: String? get() = artworkUrl100
@@ -21,9 +21,9 @@ data class Album(
     @SerialName("artistId") val artistId: Long,
     @SerialName("collectionName") val collectionName: String,
     @SerialName("collectionType") val collectionType: String,
-    @SerialName("releaseDate") val releaseDate: String?,
-    @SerialName("artworkUrl100") val artworkUrl100: String?,
-    @SerialName("primaryGenreName") val primaryGenreName: String?
+    @SerialName("releaseDate") val releaseDate: String? = null,
+    @SerialName("artworkUrl100") val artworkUrl100: String? = null,
+    @SerialName("primaryGenreName") val primaryGenreName: String? = null
 ) {
     val isAlbum: Boolean get() = collectionType.equals("album", ignoreCase = true)
 }

@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.example.musicalert.ui
 
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.ListItem
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CollectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,10 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.musicalert.data.model.Artist
 import com.example.musicalert.ui.theme.MusicAlertTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.Alignment
 
 @Composable
 fun SearchArtistsScreen(navController: androidx.navigation.NavHostController) {
@@ -54,7 +59,7 @@ fun SearchArtistsScreen(navController: androidx.navigation.NavHostController) {
                 label = { Text(text = "Buscar artista") },
                 placeholder = { Text(text = "Digite o nome…") },
                 keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
-                onImeActionPerformed = { viewModel.search(searchTerm) },
+                keyboardActions = KeyboardActions(onSearch = { viewModel.search(searchTerm) }),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -101,11 +106,10 @@ fun ArtistRow(
         onClick = { onClick() }
     ) {
         androidx.compose.foundation.layout.Row(
-            modifier = androidx.compose.foundation.layout.fillMaxWidth().padding(16.dp),
-            verticalAlignment = androidx.compose.foundation.layout.CenterVertically
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             artist.artworkUrl100?.let { url ->
-                androidx.compose.ui.layout.ContentScale
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(id = android.R.drawable.ic_menu_gallery),
                     contentDescription = null,
