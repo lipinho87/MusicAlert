@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.MusicAlert" parent="android:Theme.Light.NoActionBar">
+    <style name="Theme.MusicAlert" parent="android:Theme.Holo.Light.NoActionBar">
         <item name="android:windowBackground">@color/background</item>
     </style>
 </resources>
